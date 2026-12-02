@@ -1,0 +1,12 @@
+.venv
+**/__pycache__
+.pytest_cache
+.git
+.env*
+!**/.env.example
+frontend/node_modules
+frontend/.next
+test-results
+data/private/**
+!data/private/prices.csv
+!data/private/prices.meta.json

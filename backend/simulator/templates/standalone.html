@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ name }} · Portfolio Lab</title><link rel="stylesheet" href="/static/standalone.css"></head>
+<body><main><p>PORTFOLIO LAB · INDEPENDENT SERVICE</p><h1>{{ name }}</h1><p>{{ description }}</p>
+{% if dataset.synthetic %}<aside>Synthetic demonstration data. These are not actual stock prices.</aside>{% endif %}
+<p>Dataset: {{ dataset.source }} · {{ dataset.year }} · {{ dataset.currency }}</p>
+<p>This service accepts its own inputs and runs independently of the other analysis services.</p>
+<form id="analyze"><label for="payload">Request JSON</label><textarea id="payload" rows="20">{{ example | tojson(indent=2) }}</textarea>
+<button>Run analysis</button></form><p id="status" role="status"></p><pre id="result"></pre>
+<a href="/api/stocks">Available stocks and dates</a></main><script src="/static/standalone.js"></script></body></html>

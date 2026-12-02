@@ -1,0 +1,87 @@
+name: portfolio-lab
+x-backend: &backend
+  build:
+    context: .
+    dockerfile: deploy/backend.Dockerfile
+    args:
+      DATA_FILE: ${DATA_FILE:-data/private/prices.csv}
+      DATA_MANIFEST: ${DATA_MANIFEST:-data/private/prices.meta.json}
+  restart: unless-stopped
+  stop_grace_period: 15s
+  environment: &common-env
+    REGISTRY_TOKEN: ${REGISTRY_TOKEN:?Copy .env.example to .env and set a random REGISTRY_TOKEN}
+    REGISTRY_URLS: http://registry-primary:8000,http://registry-backup:8000
+    CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+    LEASE_TTL: "12"
+    HEARTBEAT_INTERVAL: "3"
+services:
+  registry-primary:
+    <<: *backend
+    environment:
+      <<: *common-env
+      COMPONENT: registry
+      REGISTRY_NAMESPACE: primary
+    volumes: ["registry-primary-state:/app/state"]
+    ports: ["127.0.0.1:8100:8000"]
+  registry-backup:
+    <<: *backend
+    environment:
+      <<: *common-env
+      COMPONENT: registry
+      REGISTRY_NAMESPACE: backup
+    volumes: ["registry-backup-state:/app/state"]
+    ports: ["127.0.0.1:8101:8000"]
+  s1:
+    <<: *backend
+    environment:
+      <<: *common-env
+      COMPONENT: s1
+      PUBLIC_URL: http://localhost:8201
+    volumes: ["s1-state:/app/state"]
+    ports: ["127.0.0.1:8201:8000"]
+  s2:
+    <<: *backend
+    environment:
+      <<: *common-env
+      COMPONENT: s2
+      PUBLIC_URL: http://localhost:8202
+    volumes: ["s2-state:/app/state"]
+    ports: ["127.0.0.1:8202:8000"]
+  s3:
+    <<: *backend
+    environment:
+      <<: *common-env
+      COMPONENT: s3
+      PUBLIC_URL: http://localhost:8203
+    volumes: ["s3-state:/app/state"]
+    ports: ["127.0.0.1:8203:8000"]
+  s4:
+    <<: *backend
+    environment:
+      <<: *common-env
+      COMPONENT: s4
+      PUBLIC_URL: http://localhost:8204
+    volumes: ["s4-state:/app/state"]
+    ports: ["127.0.0.1:8204:8000"]
+  s5:
+    <<: *backend
+    environment:
+      <<: *common-env
+      COMPONENT: s5
+      PUBLIC_URL: http://localhost:8205
+    volumes: ["s5-state:/app/state"]
+    ports: ["127.0.0.1:8205:8000"]
+  consumer:
+    build: ./frontend
+    restart: unless-stopped
+    environment:
+      REGISTRY_URLS: http://registry-primary:8000,http://registry-backup:8000
+    ports: ["127.0.0.1:3000:3000"]
+volumes:
+  registry-primary-state:
+  registry-backup-state:
+  s1-state:
+  s2-state:
+  s3-state:
+  s4-state:
+  s5-state:
